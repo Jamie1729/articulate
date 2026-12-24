@@ -17,9 +17,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/login")({
   validateSearch: loginSearchSchema,
-  beforeLoad: ({ context, search }) => {
-    if (context.auth?.isAuthenticated) {
-      throw redirect({ to: search.redirect });
+  beforeLoad: async ({ context, search }) => {
+    if (await context.getUser()) {
+      throw redirect({ href: search.redirect });
     }
   },
   component: LoginComponent,

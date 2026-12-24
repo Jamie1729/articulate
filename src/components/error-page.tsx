@@ -45,7 +45,8 @@ export function ErrorPage({ error }: Pick<ErrorComponentProps, "error">) {
       >
         <Button
           nativeButton={false}
-          render={<Link to="/login" search={{ redirect }} />}
+          // Reload, so an expired session is noticed
+          render={<Link to="/login" search={{ redirect }} reloadDocument />}
         >
           Sign in
         </Button>

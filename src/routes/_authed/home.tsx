@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authed/home")({
 });
 
 function HomePage() {
-  const { auth } = Route.useRouteContext();
+  const { user } = Route.useRouteContext();
   const navigate = useNavigate();
   const [lobbyCode, setLobbyCode] = useState("");
 
@@ -36,9 +36,7 @@ function HomePage() {
       className="max-w-2xl"
       actions={
         <>
-          <span className="text-sm text-muted-foreground">
-            {auth?.user?.name}
-          </span>
+          <span className="text-sm text-muted-foreground">{user.name}</span>
           <Button variant="ghost" size="sm" onClick={handleSignOut}>
             <LogOutIcon data-icon="inline-start" />
             Sign Out
@@ -47,7 +45,7 @@ function HomePage() {
       }
     >
       <PageHeading
-        title={`Welcome back, ${auth?.user?.name?.split(" ")[0]}`}
+        title={`Welcome back, ${user.name.split(" ")[0]}`}
         description="Ready to play?"
       />
 

@@ -1,23 +1,25 @@
 import { createRouter } from "@tanstack/react-router";
 import { ErrorPage, NotFoundPage } from "./components/error-page";
+import { getCurrentUser } from "./lib/server/user";
 import { routeTree } from "./routeTree.gen";
 
 export interface RouterContext {
-  auth: {
-    isAuthenticated: boolean;
-    user: any;
-    isLoading: boolean;
-    login: (email: string, password: string) => Promise<void>;
-    logout: () => Promise<void>;
-  };
+  getUser: () => ReturnType<typeof getCurrentUser>;
 }
 
 export function getRouter() {
+  // Ask once per page load, as games refetch often. Signing in or out reloads
+  // the page, and the server gets a new router for each request.
+  let user: ReturnType<typeof getCurrentUser> | undefined;
+  const getUser = () =>
+    (user ??= getCurrentUser().catch((error) => {
+      user = undefined;
+      throw error;
+    }));
+
   return createRouter({
     routeTree,
-    context: {
-      auth: undefined!,
-    },
+    context: { getUser },
     scrollRestoration: true,
     defaultErrorComponent: ErrorPage,
     defaultNotFoundComponent: NotFoundPage,

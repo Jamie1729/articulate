@@ -12,11 +12,12 @@ import {
 import { Footer } from "@/components/footer";
 
 export const Route = createFileRoute("/")({
+  beforeLoad: async ({ context }) => ({ user: await context.getUser() }),
   component: HomePage,
 });
 
 function HomePage() {
-  const { auth } = Route.useRouteContext();
+  const { user } = Route.useRouteContext();
   const [lobbyCode, setLobbyCode] = useState("");
   const navigate = useNavigate();
 
@@ -25,11 +26,11 @@ function HomePage() {
       {/* Nav */}
       <header className="border-b px-6 py-4 flex items-center justify-between">
         <span className="font-bold text-lg tracking-tight">Articulate</span>
-        {auth?.isAuthenticated ? (
+        {user ? (
           <span className="text-sm text-muted-foreground">
             Playing as{" "}
             <span className="text-foreground font-medium">
-              {auth.user?.name}
+              {user.name}
             </span>
           </span>
         ) : (
@@ -50,7 +51,7 @@ function HomePage() {
           </p>
         </div>
 
-        {auth?.isAuthenticated ? (
+        {user ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-lg">
             <Card className="flex flex-col">
               <CardHeader>
