@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { eq, and } from "drizzle-orm";
 import { auth } from "../auth";
 import { db } from "../db";
+import { broadcastLobbyChanged } from "../lobby-channel";
 import { lobbies, lobbyPlayers } from "../schema";
 import type { LobbySettings } from "../types";
 
@@ -61,6 +62,7 @@ export const joinAndGetLobby = createServerFn({ method: "POST" })
           teamNumber: null,
           joinedAt: new Date(),
         });
+        await broadcastLobbyChanged(lobby.id);
       }
     }
 
@@ -103,6 +105,8 @@ export const setTeam = createServerFn({ method: "POST" })
           eq(lobbyPlayers.userId, session.user.id),
         ),
       );
+
+    await broadcastLobbyChanged(lobby.id);
   });
 
 export const assignTeam = createServerFn({ method: "POST" })
@@ -130,6 +134,8 @@ export const assignTeam = createServerFn({ method: "POST" })
           eq(lobbyPlayers.userId, data.userId),
         ),
       );
+
+    await broadcastLobbyChanged(lobby.id);
   });
 
 export const kickPlayer = createServerFn({ method: "POST" })
@@ -157,6 +163,8 @@ export const kickPlayer = createServerFn({ method: "POST" })
           eq(lobbyPlayers.userId, data.userId),
         ),
       );
+
+    await broadcastLobbyChanged(lobby.id);
   });
 
 export const leaveLobby = createServerFn({ method: "POST" })
@@ -179,6 +187,8 @@ export const leaveLobby = createServerFn({ method: "POST" })
           eq(lobbyPlayers.userId, session.user.id),
         ),
       );
+
+    await broadcastLobbyChanged(lobby.id);
   });
 
 export const updateLobbySettings = createServerFn({ method: "POST" })
@@ -208,6 +218,8 @@ export const updateLobbySettings = createServerFn({ method: "POST" })
       .update(lobbies)
       .set({ settings: data.settings })
       .where(eq(lobbies.code, data.code));
+
+    await broadcastLobbyChanged(lobby.id);
   });
 
 export const getKickedPlayers = createServerFn({ method: "GET" })
@@ -258,4 +270,6 @@ export const unkickPlayer = createServerFn({ method: "POST" })
           eq(lobbyPlayers.userId, data.userId),
         ),
       );
+
+    await broadcastLobbyChanged(lobby.id);
   });

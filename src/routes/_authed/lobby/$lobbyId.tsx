@@ -4,12 +4,13 @@ import {
   useNavigate,
   useRouter,
 } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { HostSidebar } from "@/components/lobby/host-sidebar";
 import { toast } from "sonner";
 import { Copy, Check, LogOut, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { LOBBY_CHANGED, lobbyTopic } from "@/lib/lobby-channel";
 import { supabase } from "@/lib/supabase";
 import {
   joinAndGetLobby,
@@ -78,6 +79,7 @@ function LobbyPage() {
   const router = useRouter();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const leavingRef = useRef(false);
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
 
   const { numTeams, teamAssignment } = lobby.settings;
@@ -99,29 +101,13 @@ function LobbyPage() {
   }
 
   useEffect(() => {
-    let channel = supabase.channel(`lobby:${lobby.id}`);
+    let channel = supabase.channel(lobbyTopic(lobby.id));
 
     channel
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "lobby_players",
-          filter: `lobby_id=eq.${lobby.id}`,
-        },
-        () => router.invalidate(),
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "lobbies",
-          filter: `id=eq.${lobby.id}`,
-        },
-        () => router.invalidate(),
-      )
+      .on("broadcast", { event: LOBBY_CHANGED }, () => {
+        // Refetching re-joins the lobby, so ignore updates while leaving
+        if (!leavingRef.current) router.invalidate();
+      })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<{ userId: string }>();
         const ids = new Set(
@@ -155,8 +141,14 @@ function LobbyPage() {
   };
 
   const handleLeave = async () => {
-    await leaveLobby({ data: lobby.code });
-    navigate({ to: "/home" });
+    leavingRef.current = true;
+    try {
+      await leaveLobby({ data: lobby.code });
+      navigate({ to: "/home" });
+    } catch {
+      leavingRef.current = false;
+      toast.error("Failed to leave lobby");
+    }
   };
 
   const handleSetTeam = async (teamNumber: number | null) => {
