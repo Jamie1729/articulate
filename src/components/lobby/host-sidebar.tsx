@@ -1,25 +1,43 @@
 import { useState } from "react";
-import { Settings, UserX, RotateCcw } from "lucide-react";
+import { RotateCcwIcon, SettingsIcon, UserXIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  FieldGroup,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from "@/components/ui/field";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
 import {
   Sheet,
-  SheetTrigger,
-  SheetTitle,
-  SheetHeader,
   SheetContent,
+  SheetDescription,
   SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
 } from "@/components/ui/sheet";
+import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  NumberField,
+  SelectField,
+  SwitchField,
+  TextareaField,
+} from "@/components/form-fields";
 import { toast } from "sonner";
 import {
   updateLobbySettings,
@@ -27,15 +45,14 @@ import {
   unkickPlayer,
 } from "@/lib/server/lobby";
 import type { LobbySettings } from "@/lib/types";
-
-const CATEGORIES = [
-  "Object",
-  "Nature",
-  "Random",
-  "Person",
-  "Action",
-  "World",
-] as const;
+import { CategoriesField } from "./categories-field";
+import {
+  SKIP_BEHAVIOUR_OPTIONS,
+  SKIP_OPTIONS,
+  TEAM_ASSIGNMENT_OPTIONS,
+  TEAM_COUNT_OPTIONS,
+  WIN_CONDITION_OPTIONS,
+} from "./settings-options";
 
 type KickedPlayer = { userId: string; user: { id: string; name: string } };
 
@@ -113,315 +130,189 @@ export function HostSidebar({
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger
-        render={
-          <Button variant="outline" size="sm">
-            <Settings size={14} />
-            Settings
-          </Button>
-        }
-      />
-
-      <SheetContent className="flex flex-col gap-0 p-0">
-        <SheetHeader className="px-5 py-4 border-b">
+      <SheetTrigger render={<Button variant="outline" size="sm" />}>
+        <SettingsIcon data-icon="inline-start" />
+        Settings
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
           <SheetTitle>Host Controls</SheetTitle>
+          <SheetDescription>
+            Change the settings or let someone back in.
+          </SheetDescription>
         </SheetHeader>
-
         <Tabs
           value={tab}
-          className="flex flex-col flex-1 min-h-0"
+          className="min-h-0 flex-1"
           onValueChange={(v) => {
             if (v === "kicked" && kickedPlayers === null) loadKickedPlayers();
             setTab(v as "settings" | "kicked");
           }}
         >
-          <TabsList className="mx-5 mt-4 mb-0">
-            <TabsTrigger value="settings" className="flex-1 gap-1.5">
-              <Settings size={13} /> Settings
+          <TabsList className="mx-4 w-auto">
+            <TabsTrigger value="settings">
+              <SettingsIcon /> Settings
             </TabsTrigger>
-            <TabsTrigger value="kicked" className="flex-1 gap-1.5">
-              <UserX size={13} /> Kicked Players
+            <TabsTrigger value="kicked">
+              <UserXIcon /> Kicked Players
             </TabsTrigger>
           </TabsList>
-
-          {/* ── Settings Tab ── */}
-          <TabsContent
-            value="settings"
-            className="flex-1 overflow-y-auto px-5 py-4 space-y-5"
-          >
-            {/* Teams */}
-            <section className="space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Teams
-              </p>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Number of Teams</Label>
-                  <Select
-                    value={settings.numTeams}
-                    onValueChange={(v) => set("numTeams", v as string)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {[2, 3, 4, 5, 6].map((n) => (
-                        <SelectItem key={n} value={String(n)}>
-                          {n} teams
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Team Assignment</Label>
-                  <Select
-                    value={settings.teamAssignment}
-                    onValueChange={(v) =>
-                      set(
-                        "teamAssignment",
-                        v as LobbySettings["teamAssignment"],
-                      )
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="random">Random</SelectItem>
-                      <SelectItem value="host">Host assigns</SelectItem>
-                      <SelectItem value="self">Players choose</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Min per Team</Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={settings.minPlayersPerTeam}
-                    onChange={(e) =>
-                      set("minPlayersPerTeam", Number(e.target.value))
-                    }
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Max per Team</Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={settings.maxPlayersPerTeam}
-                    onChange={(e) =>
-                      set("maxPlayersPerTeam", Number(e.target.value))
-                    }
-                  />
-                </div>
-              </div>
-            </section>
-
-            {/* Round */}
-            <section className="space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Round
-              </p>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Round Duration (s)</Label>
-                  <Input
-                    type="number"
-                    min={10}
-                    value={settings.roundDuration}
-                    onChange={(e) =>
-                      set("roundDuration", Number(e.target.value))
-                    }
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Skips per Round</Label>
-                  <Select
-                    value={settings.numSkips}
-                    onValueChange={(v) => set("numSkips", v as string)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {["0", "1", "2", "3", "unlimited"].map((n) => (
-                        <SelectItem key={n} value={n}>
-                          {n === "unlimited" ? "Unlimited" : n}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5 col-span-2">
-                  <Label className="text-xs">Skip Behaviour</Label>
-                  <Select
-                    value={settings.skipBehaviour}
-                    onValueChange={(v) =>
-                      set("skipBehaviour", v as LobbySettings["skipBehaviour"])
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="back">Return to deck</SelectItem>
-                      <SelectItem value="discard">Discard</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </section>
-
-            {/* Win Condition */}
-            <section className="space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Win Condition
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5 col-span-2">
-                  <Label className="text-xs">Win by</Label>
-                  <Select
-                    value={settings.winCondition}
-                    onValueChange={(v) =>
-                      set("winCondition", v as LobbySettings["winCondition"])
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="board">Board completion</SelectItem>
-                      <SelectItem value="rounds">Rounds played</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {settings.winCondition === "board" && (
-                  <div className="space-y-1.5 col-span-2">
-                    <Label className="text-xs">Board Size</Label>
-                    <Input
-                      type="number"
-                      min={5}
-                      value={settings.boardSize}
-                      onChange={(e) => set("boardSize", Number(e.target.value))}
+          <TabsContent value="settings" className="overflow-y-auto p-4">
+            <FieldGroup>
+              <FieldSet>
+                <FieldLegend>Teams</FieldLegend>
+                <FieldGroup>
+                  <div className="grid grid-cols-2 gap-3">
+                    <SelectField
+                      label="Number of teams"
+                      value={settings.numTeams}
+                      onChange={(v) => set("numTeams", v)}
+                      options={TEAM_COUNT_OPTIONS}
                     />
-                  </div>
-                )}
-
-                {settings.winCondition === "rounds" && (
-                  <div className="space-y-1.5 col-span-2">
-                    <Label className="text-xs">Number of Rounds</Label>
-                    <Input
-                      type="number"
+                    <SelectField
+                      label="Assignment"
+                      value={settings.teamAssignment}
+                      onChange={(v) => set("teamAssignment", v)}
+                      options={TEAM_ASSIGNMENT_OPTIONS}
+                    />
+                    <NumberField
+                      label="Min per team"
+                      value={settings.minPlayersPerTeam}
+                      onChange={(v) => set("minPlayersPerTeam", v)}
                       min={1}
-                      value={settings.numRounds}
-                      onChange={(e) => set("numRounds", Number(e.target.value))}
+                    />
+                    <NumberField
+                      label="Max per team"
+                      value={settings.maxPlayersPerTeam}
+                      onChange={(v) => set("maxPlayersPerTeam", v)}
+                      min={1}
                     />
                   </div>
-                )}
-              </div>
-            </section>
-
-            {/* Cards */}
-            <section className="space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Cards
-              </p>
-
-              <div className="space-y-2">
-                <Label className="text-xs">Categories</Label>
-                <div className="grid grid-cols-2 gap-2">
-                  {CATEGORIES.map((cat) => (
-                    <label
-                      key={cat}
-                      className="flex items-center gap-2 text-sm cursor-pointer"
-                    >
-                      <Switch
-                        checked={settings.categories[cat]}
-                        onCheckedChange={(v) =>
-                          set("categories", {
-                            ...settings.categories,
-                            [cat]: v,
-                          })
-                        }
-                      />
-                      {cat}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs">Custom Words</Label>
-                <textarea
-                  className="w-full min-h-20 rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  placeholder="One word per line…"
-                  value={settings.customWords}
-                  onChange={(e) => set("customWords", e.target.value)}
-                />
-              </div>
-
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <Switch
-                  checked={settings.allowDuplicates}
-                  onCheckedChange={(v) => set("allowDuplicates", v)}
-                />
-                Allow duplicate words
-              </label>
-            </section>
+                </FieldGroup>
+              </FieldSet>
+              <FieldSeparator />
+              <FieldSet>
+                <FieldLegend>Turns</FieldLegend>
+                <FieldGroup>
+                  <div className="grid grid-cols-2 gap-3">
+                    <NumberField
+                      label="Duration (seconds)"
+                      value={settings.roundDuration}
+                      onChange={(v) => set("roundDuration", v)}
+                      min={10}
+                    />
+                    <SelectField
+                      label="Skips per round"
+                      value={settings.numSkips}
+                      onChange={(v) => set("numSkips", v)}
+                      options={SKIP_OPTIONS}
+                    />
+                  </div>
+                  <SelectField
+                    label="Skipped cards"
+                    value={settings.skipBehaviour}
+                    onChange={(v) => set("skipBehaviour", v)}
+                    options={SKIP_BEHAVIOUR_OPTIONS}
+                  />
+                </FieldGroup>
+              </FieldSet>
+              <FieldSeparator />
+              <FieldSet>
+                <FieldLegend>Winning condition</FieldLegend>
+                <FieldGroup>
+                  <SelectField
+                    label="Win by"
+                    value={settings.winCondition}
+                    onChange={(v) => set("winCondition", v)}
+                    options={WIN_CONDITION_OPTIONS}
+                  />
+                  {settings.winCondition === "board" ? (
+                    <NumberField
+                      label="Board size"
+                      value={settings.boardSize}
+                      onChange={(v) => set("boardSize", v)}
+                      min={5}
+                    />
+                  ) : (
+                    <NumberField
+                      label="Number of rounds"
+                      value={settings.numRounds}
+                      onChange={(v) => set("numRounds", v)}
+                      min={1}
+                    />
+                  )}
+                </FieldGroup>
+              </FieldSet>
+              <FieldSeparator />
+              <FieldSet>
+                <FieldLegend>Cards</FieldLegend>
+                <FieldGroup>
+                  <CategoriesField
+                    value={settings.categories}
+                    onChange={(v) => set("categories", v)}
+                  />
+                  <SwitchField
+                    label="Allow duplicate cards"
+                    value={settings.allowDuplicates}
+                    onChange={(v) => set("allowDuplicates", v)}
+                  />
+                  <TextareaField
+                    label="Custom words"
+                    value={settings.customWords}
+                    onChange={(v) => set("customWords", v)}
+                    placeholder="One word or phrase per line…"
+                  />
+                </FieldGroup>
+              </FieldSet>
+            </FieldGroup>
           </TabsContent>
-
-          {/* ── Kicked Players Tab ── */}
-          <TabsContent
-            value="kicked"
-            className="flex-1 overflow-y-auto px-5 py-4"
-          >
-            {loadingKicked && (
-              <p className="text-sm text-muted-foreground text-center pt-8">
-                Loading…
-              </p>
-            )}
+          <TabsContent value="kicked" className="overflow-y-auto p-4">
+            {loadingKicked && <Spinner className="mx-auto" />}
             {!loadingKicked && kickedPlayers?.length === 0 && (
-              <div className="flex flex-col items-center gap-2 pt-12 text-muted-foreground">
-                <UserX size={32} className="opacity-30" />
-                <p className="text-sm">No kicked players</p>
-              </div>
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <UserXIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>No kicked players</EmptyTitle>
+                  <EmptyDescription>
+                    Anyone you kick will show up here.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             )}
             {!loadingKicked && kickedPlayers && kickedPlayers.length > 0 && (
-              <ul className="space-y-2">
+              <ItemGroup>
                 {kickedPlayers.map((p) => (
-                  <li
+                  <Item
                     key={p.userId}
-                    className="flex items-center justify-between rounded-lg border px-3 py-2.5"
+                    role="listitem"
+                    variant="outline"
+                    size="xs"
                   >
-                    <span className="text-sm font-medium">{p.user.name}</span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 gap-1 text-xs"
-                      onClick={() => handleUnkick(p.userId)}
-                    >
-                      <RotateCcw size={12} /> Unkick
-                    </Button>
-                  </li>
+                    <ItemContent>
+                      <ItemTitle>{p.user.name}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleUnkick(p.userId)}
+                      >
+                        <RotateCcwIcon data-icon="inline-start" />
+                        Unkick
+                      </Button>
+                    </ItemActions>
+                  </Item>
                 ))}
-              </ul>
+              </ItemGroup>
             )}
           </TabsContent>
         </Tabs>
-
         {tab === "settings" && (
-          <SheetFooter className="border-t px-5 py-4">
-            <Button className="w-full" onClick={handleSave} disabled={saving}>
+          <SheetFooter>
+            <Button onClick={handleSave} disabled={saving}>
+              {saving && <Spinner data-icon="inline-start" />}
               {saving ? "Saving…" : "Save Settings"}
             </Button>
           </SheetFooter>

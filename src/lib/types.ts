@@ -1,3 +1,5 @@
+export type GameCategory = "Object" | "Nature" | "Random" | "Person" | "Action" | "World";
+
 export type LobbySettings = {
   numTeams: string;
   teamAssignment: "random" | "host" | "self";
