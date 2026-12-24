@@ -1,11 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/start-server-core";
+import { getRequest } from "@tanstack/react-start/server";
 import { eq, and } from "drizzle-orm";
 import { auth } from "../auth";
 import { db } from "../db";
 import { lobbies, lobbyPlayers } from "../schema";
 import type { LobbySettings } from "../types";
-import { settings } from "node:cluster";
 
 export const createLobby = createServerFn({ method: "POST" })
   .inputValidator((data: LobbySettings) => data)
