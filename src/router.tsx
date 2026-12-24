@@ -1,4 +1,5 @@
 import { createRouter } from "@tanstack/react-router";
+import { ErrorPage, NotFoundPage } from "./components/error-page";
 import { routeTree } from "./routeTree.gen";
 
 export interface RouterContext {
@@ -18,6 +19,8 @@ export function getRouter() {
       auth: undefined!,
     },
     scrollRestoration: true,
+    defaultErrorComponent: ErrorPage,
+    defaultNotFoundComponent: NotFoundPage,
   });
 }
 

@@ -21,6 +21,7 @@ import {
 import { startGame } from "@/lib/server/game";
 import { PlayerCard } from "@/components/lobby/player-card";
 import { PlayerItem, type Player } from "@/components/lobby/player-item";
+import { ErrorPage } from "@/components/error-page";
 import { Page, PageHeading } from "@/components/page";
 import { TeamName } from "@/components/team-name";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/_authed/lobby/$lobbyId")({
     ) {
       return <KickedErrorComponent />;
     }
-    throw error;
+    return <ErrorPage error={error} />;
   },
   component: LobbyPage,
 });
