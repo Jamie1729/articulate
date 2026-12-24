@@ -10,9 +10,12 @@ importers:
       "@base-ui/react":
         specifier: ^1.4.1
         version: 1.4.1(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      "@fontsource-variable/geist":
-        specifier: ^5.2.8
-        version: 5.2.8
+      "@fontsource-variable/outfit":
+        specifier: ^5.3.1
+        version: 5.3.1
+      "@fontsource/philosopher":
+        specifier: ^5.3.1
+        version: 5.3.1
       "@supabase/supabase-js":
         specifier: ^2.105.4
         version: 2.105.4
@@ -1201,10 +1204,16 @@ packages:
         integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg==,
       }
 
-  "@fontsource-variable/geist@5.2.8":
+  "@fontsource-variable/outfit@5.3.1":
     resolution:
       {
-        integrity: sha512-cJ6m9e+8MQ5dCYJsLylfZrgBh6KkG4bOLckB35Tr9J/EqdkEM6QllH5PxqP1dhTvFup+HtMRPuz9xOjxXJggxw==,
+        integrity: sha512-o4c2iq5H9aqz5Rwq+JIG+HWDWms24n1FBPsAFp8r5a02iez7e6OYfv5bjpopzeDEhm+UC2k4azdkyMyFlLNfxg==,
+      }
+
+  "@fontsource/philosopher@5.3.1":
+    resolution:
+      {
+        integrity: sha512-sOWBVAIFyszuwZ0Ss0IChSwXVBGALPolnm3YyeMuU9/0foyAxHRnUTP3VlplVRTK+YfmK05q44y0XiuIOLl63Q==,
       }
 
   "@hono/node-server@1.19.14":
@@ -5515,7 +5524,9 @@ snapshots:
 
   "@floating-ui/utils@0.2.11": {}
 
-  "@fontsource-variable/geist@5.2.8": {}
+  "@fontsource-variable/outfit@5.3.1": {}
+
+  "@fontsource/philosopher@5.3.1": {}
 
   "@hono/node-server@1.19.14(hono@4.12.18)":
     dependencies:

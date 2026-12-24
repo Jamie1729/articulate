@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { authClient } from "@/lib/auth-client";
 import { loginSearchSchema } from "@/lib/validators";
+import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
@@ -29,51 +30,43 @@ function LoginComponent() {
   const { redirect } = Route.useSearch();
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-md px-4">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold tracking-tight">Articulate</h1>
-          <p className="text-muted-foreground mt-2">
-            The fast-talking description game
-          </p>
-        </div>
+    <Page homeLink="/" className="max-w-md justify-center">
+      <h1 className="sr-only">Sign in to Articulate</h1>
+      <Tabs defaultValue="sign-in">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="sign-in">Sign In</TabsTrigger>
+          <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
+        </TabsList>
 
-        <Tabs defaultValue="sign-in">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="sign-in">Sign In</TabsTrigger>
-            <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
-          </TabsList>
+        <TabsContent value="sign-in">
+          <Card>
+            <CardHeader>
+              <CardTitle>Welcome back</CardTitle>
+              <CardDescription>
+                Sign in to join or create a game
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SignInForm redirectTo={redirect} />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-          <TabsContent value="sign-in">
-            <Card>
-              <CardHeader>
-                <CardTitle>Welcome back</CardTitle>
-                <CardDescription>
-                  Sign in to join or create a game
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <SignInForm redirectTo={redirect} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="sign-up">
-            <Card>
-              <CardHeader>
-                <CardTitle>Create an account</CardTitle>
-                <CardDescription>
-                  Pick a name your teammates will know you by
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <SignUpForm redirectTo={redirect} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </div>
+        <TabsContent value="sign-up">
+          <Card>
+            <CardHeader>
+              <CardTitle>Create an account</CardTitle>
+              <CardDescription>
+                Pick a name your teammates will know you by
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SignUpForm redirectTo={redirect} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </Page>
   );
 }
 
@@ -99,7 +92,7 @@ function SignInForm({ redirectTo }: { redirectTo: string }) {
         e.preventDefault();
         form.handleSubmit();
       }}
-      className="space-y-4"
+      className="flex flex-col gap-4"
     >
       {serverError && <p className="text-sm text-destructive">{serverError}</p>}
 
@@ -208,7 +201,7 @@ function SignUpForm({ redirectTo }: { redirectTo: string }) {
         e.preventDefault();
         form.handleSubmit();
       }}
-      className="space-y-4"
+      className="flex flex-col gap-4"
     >
       {serverError && <p className="text-sm text-destructive">{serverError}</p>}
 

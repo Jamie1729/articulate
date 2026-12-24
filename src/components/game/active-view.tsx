@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, HourglassIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { markCorrect, skipCard } from "@/lib/server/game";
@@ -94,17 +94,19 @@ export function ActiveView({
   return (
     <TurnCard
       team={game.currentTeam}
+      category={category}
       description={
         isDescriber ? "You're describing" : `${describerName} is describing`
       }
       action={
         <span
           className={cn(
-            "text-5xl font-bold tabular-nums",
+            "flex items-center gap-2 text-5xl font-bold tabular-nums",
             almostOut && "text-destructive",
           )}
           suppressHydrationWarning // server and browser may render different seconds
         >
+          <HourglassIcon aria-hidden className="size-8" />
           {timeLeft}
         </span>
       }
@@ -135,7 +137,6 @@ export function ActiveView({
         )
       }
     >
-      <p className="text-muted-foreground">{category ?? "—"}</p>
       <p className="text-4xl font-bold text-balance wrap-anywhere">
         {isDescriber ? game.currentCard?.word : "Listen and guess!"}
       </p>

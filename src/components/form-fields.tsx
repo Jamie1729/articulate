@@ -1,4 +1,4 @@
-import { useId, type ComponentProps } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import {
   Field,
   FieldContent,
@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { OptionSelect, type Option } from "@/components/option-select";
 
 type FieldProps<T> = {
-  label: string;
+  label: ReactNode;
   description?: string;
   value: T;
   onChange: (value: T) => void;

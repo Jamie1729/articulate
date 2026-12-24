@@ -1,27 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/outfit";
+@import "@fontsource/philosopher/700.css";
 
 @custom-variant dark (&:is(.dark *));
-
+  
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
+  --font-heading: "Philosopher", serif;
+  --font-sans: "Outfit Variable", sans-serif;
   --color-team: var(--team);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --color-category: var(--category);
+  --color-category-foreground: var(--category-foreground);
+  --color-card-edge: var(--card-edge);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -49,94 +40,121 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+/* Paper: white cards, sheets and menus, printed in black and board green. */
+:root,
+.board [data-slot="card"] {
+  --background: #ffffff;
+  --foreground: #1c1712;
+  --card: #ffffff;
+  --card-foreground: #1c1712;
+  --card-edge: #f2c230;
+  --popover: #ffffff;
+  --popover-foreground: #1c1712;
+  --primary: #0b6b3c;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f0e4;
+  --secondary-foreground: #1c1712;
+  --muted: #f6f0e4;
+  --muted-foreground: #66594e;
+  --accent: #f6f0e4;
+  --accent-foreground: #1c1712;
+  --destructive: #c4161f;
+  --border: #e4dacb;
+  --input: #a39482;
+  --ring: #0b6b3c;
+  --radius: 0.5rem;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Board: the crimson surround that pages sit on, lettered in gold. */
+.board {
+  --background: #ab1130;
+  --foreground: #fff8ec;
+  --primary: #ffd24a;
+  --primary-foreground: #1c1712;
+  --secondary: #8a0c25;
+  --secondary-foreground: #fff8ec;
+  --muted: #8a0c25;
+  --muted-foreground: #ffeadf;
+  --accent: #8a0c25;
+  --accent-foreground: #fff8ec;
+  --border: rgb(255 210 74 / 45%);
+  --input: rgb(255 210 74 / 60%);
+  --ring: #ffd24a;
+
+  color: var(--foreground);
+  background: var(--background);
+  isolation: isolate; /* keeps the starburst above this background */
 }
 
-/* `data-team="n"` picks the colour that `bg-team`, `border-team` etc. use. */
+/* The starburst stays put while the page scrolls. It's a fixed layer because
+   `background-attachment: fixed` is unreliable on iOS. `lvh` covers the space
+   left when a phone's address bar hides. */
+.board::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 50% 18rem,
+      rgb(255 140 50 / 18%),
+      transparent 32rem
+    ),
+    repeating-conic-gradient(
+      at 50% 18rem,
+      rgb(255 255 255 / 4%) 0deg 4deg,
+      transparent 4deg 10deg
+    );
+}
+
+/* `data-team="n"` picks the colour that `bg-team`, `border-team` etc. use, and
+   `data-category="Name"` does the same for `bg-category`. */
 @layer base {
   [data-team="1"] {
-    --team: oklch(0.623 0.214 259.815);
+    --team: #1f7fd1;
   }
   [data-team="2"] {
-    --team: oklch(0.637 0.237 25.331);
+    --team: #d4202a;
   }
   [data-team="3"] {
-    --team: oklch(0.723 0.219 149.579);
+    --team: #0b7a43;
   }
   [data-team="4"] {
-    --team: oklch(0.795 0.184 86.047);
+    --team: #f7c81c;
   }
   [data-team="5"] {
-    --team: oklch(0.627 0.265 303.9);
+    --team: #7b3fa0;
   }
   [data-team="6"] {
-    --team: oklch(0.705 0.213 47.604);
+    --team: #f0801f;
+  }
+
+  [data-category] {
+    --category: #ffffff;
+    --category-foreground: #1c1712;
+  }
+  [data-category="Person"] {
+    --category: #fbd324;
+  }
+  [data-category="World"] {
+    --category: #17348f;
+    --category-foreground: #ffffff;
+  }
+  [data-category="Object"] {
+    --category: #4aa3e6;
+  }
+  [data-category="Action"] {
+    --category: #f58220;
+  }
+  [data-category="Nature"] {
+    --category: #0b6b3c;
+    --category-foreground: #ffffff;
+  }
+  [data-category="Random"] {
+    --category: #d4202a;
+    --category-foreground: #ffffff;
   }
 }
 
@@ -149,5 +167,13 @@
   }
   html {
     @apply font-sans;
+    background: #ab1130;
+    /* No bounce: the starburst is fixed, so it would show above the header */
+    overscroll-behavior-y: none;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
   }
 }

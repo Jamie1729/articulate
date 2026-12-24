@@ -7,7 +7,7 @@ export const Footer = () => {
   return (
     <div>
       <Separator />
-      <div className="flex items-center justify-center gap-6 px-6 py-4 bg-muted text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-4 bg-muted text-sm text-muted-foreground">
         <Link
           to="/rules"
           className="flex items-center gap-1.5 hover:text-foreground transition-colors"
@@ -15,7 +15,6 @@ export const Footer = () => {
           <BookOpen size={14} />
           How to Play
         </Link>
-        <span>·</span>
         <a
           href="https://github.com/Jamie1729/articulate"
           target="_blank"
@@ -25,7 +24,6 @@ export const Footer = () => {
           <FolderGit2 size={14} />
           Source
         </a>
-        <span>·</span>
         <a
           href="https://github.com/Jamie1729"
           target="_blank"
@@ -35,7 +33,6 @@ export const Footer = () => {
           <GithubIcon size={14} />
           GitHub
         </a>
-        <span>·</span>
         <a
           href="https://www.linkedin.com/in/jamie-c-redman/"
           target="_blank"

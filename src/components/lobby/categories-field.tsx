@@ -5,6 +5,7 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { SwitchField, type FieldErrors } from "@/components/form-fields";
+import { CategoryTile } from "@/components/category-tile";
 import type { LobbySettings } from "@/lib/types";
 import { CATEGORIES } from "./settings-options";
 
@@ -25,7 +26,12 @@ export function CategoriesField({
         {CATEGORIES.map((category) => (
           <SwitchField
             key={category}
-            label={category}
+            label={
+              <>
+                <CategoryTile category={category} />
+                {category}
+              </>
+            }
             value={value[category]}
             onChange={(on) => onChange({ ...value, [category]: on })}
           />
