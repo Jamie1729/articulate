@@ -1,7 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { eq, and } from "drizzle-orm";
-import { auth } from "../auth";
 import { db } from "../db";
 import { broadcastLobbyChanged } from "../lobby-channel";
 import { lobbies, lobbyPlayers } from "../schema";
@@ -13,14 +11,13 @@ import {
   setTeamSchema,
   updateSettingsSchema,
 } from "../validators";
+import { authMiddleware } from "./auth-middleware";
+import { hostMiddleware, lobbyMemberMiddleware } from "./lobby-middleware";
 
 export const createLobby = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .inputValidator(lobbySettingsSchema)
-  .handler(async ({ data }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
+  .handler(async ({ data, context }) => {
     const id = crypto.randomUUID();
     const code = Array.from(crypto.getRandomValues(new Uint8Array(6)))
       .map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32])
@@ -29,7 +26,7 @@ export const createLobby = createServerFn({ method: "POST" })
     await db.insert(lobbies).values({
       id,
       code,
-      hostId: session.user.id,
+      hostId: context.user.id,
       settings: data,
       createdAt: new Date(),
     });
@@ -38,12 +35,9 @@ export const createLobby = createServerFn({ method: "POST" })
   });
 
 export const joinAndGetLobby = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .inputValidator(lobbyCodeSchema)
-  .handler(async ({ data: code }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
+  .handler(async ({ data: code, context }) => {
     const lobby = await db.query.lobbies.findFirst({
       where: eq(lobbies.code, code),
     });
@@ -53,7 +47,7 @@ export const joinAndGetLobby = createServerFn({ method: "POST" })
       const existing = await db.query.lobbyPlayers.findFirst({
         where: and(
           eq(lobbyPlayers.lobbyId, lobby.id),
-          eq(lobbyPlayers.userId, session.user.id),
+          eq(lobbyPlayers.userId, context.user.id),
         ),
       });
 
@@ -65,7 +59,7 @@ export const joinAndGetLobby = createServerFn({ method: "POST" })
         await db.insert(lobbyPlayers).values({
           id: crypto.randomUUID(),
           lobbyId: lobby.id,
-          userId: session.user.id,
+          userId: context.user.id,
           teamNumber: null,
           joinedAt: new Date(),
         });
@@ -86,22 +80,16 @@ export const joinAndGetLobby = createServerFn({ method: "POST" })
 
     return {
       lobby: full!,
-      currentUserId: session.user.id,
+      currentUserId: context.user.id,
       hostId: lobby.hostId,
     };
   });
 
 export const setTeam = createServerFn({ method: "POST" })
+  .middleware([lobbyMemberMiddleware])
   .inputValidator(setTeamSchema)
-  .handler(async ({ data }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
-    const lobby = await db.query.lobbies.findFirst({
-      where: eq(lobbies.code, data.code),
-    });
-    if (!lobby) throw new Error("Lobby not found");
+  .handler(async ({ data, context }) => {
+    const { lobby } = context;
 
     await db
       .update(lobbyPlayers)
@@ -109,7 +97,7 @@ export const setTeam = createServerFn({ method: "POST" })
       .where(
         and(
           eq(lobbyPlayers.lobbyId, lobby.id),
-          eq(lobbyPlayers.userId, session.user.id),
+          eq(lobbyPlayers.userId, context.user.id),
         ),
       );
 
@@ -117,18 +105,10 @@ export const setTeam = createServerFn({ method: "POST" })
   });
 
 export const assignTeam = createServerFn({ method: "POST" })
+  .middleware([hostMiddleware])
   .inputValidator(assignTeamSchema)
-  .handler(async ({ data }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
-    const lobby = await db.query.lobbies.findFirst({
-      where: eq(lobbies.code, data.code),
-    });
-    if (!lobby) throw new Error("Lobby not found");
-    if (lobby.hostId !== session.user.id)
-      throw new Error("Only the host can assign teams");
+  .handler(async ({ data, context }) => {
+    const { lobby } = context;
 
     await db
       .update(lobbyPlayers)
@@ -144,20 +124,13 @@ export const assignTeam = createServerFn({ method: "POST" })
   });
 
 export const kickPlayer = createServerFn({ method: "POST" })
+  .middleware([hostMiddleware])
   .inputValidator(lobbyPlayerSchema)
-  .handler(async ({ data }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-    if (session.user.id === data.userId)
+  .handler(async ({ data, context }) => {
+    if (context.user.id === data.userId)
       throw new Error("Cannot kick yourself");
 
-    const lobby = await db.query.lobbies.findFirst({
-      where: eq(lobbies.code, data.code),
-    });
-    if (!lobby) throw new Error("Lobby not found");
-    if (lobby.hostId !== session.user.id)
-      throw new Error("Only the host can kick players");
+    const { lobby } = context;
 
     await db
       .update(lobbyPlayers)
@@ -173,12 +146,9 @@ export const kickPlayer = createServerFn({ method: "POST" })
   });
 
 export const leaveLobby = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .inputValidator(lobbyCodeSchema)
-  .handler(async ({ data: code }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
+  .handler(async ({ data: code, context }) => {
     const lobby = await db.query.lobbies.findFirst({
       where: eq(lobbies.code, code),
     });
@@ -189,7 +159,7 @@ export const leaveLobby = createServerFn({ method: "POST" })
       .where(
         and(
           eq(lobbyPlayers.lobbyId, lobby.id),
-          eq(lobbyPlayers.userId, session.user.id),
+          eq(lobbyPlayers.userId, context.user.id),
         ),
       );
 
@@ -197,18 +167,10 @@ export const leaveLobby = createServerFn({ method: "POST" })
   });
 
 export const updateLobbySettings = createServerFn({ method: "POST" })
+  .middleware([hostMiddleware])
   .inputValidator(updateSettingsSchema)
-  .handler(async ({ data }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
-    const lobby = await db.query.lobbies.findFirst({
-      where: eq(lobbies.code, data.code),
-    });
-    if (!lobby) throw new Error("Lobby not found");
-    if (lobby.hostId !== session.user.id)
-      throw new Error("Only the host can update settings");
+  .handler(async ({ data, context }) => {
+    const { lobby } = context;
 
     console.log("Updating settings to", data.settings);
 
@@ -228,18 +190,9 @@ export const updateLobbySettings = createServerFn({ method: "POST" })
   });
 
 export const getKickedPlayers = createServerFn({ method: "GET" })
-  .inputValidator(lobbyCodeSchema)
-  .handler(async ({ data: code }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
-    const lobby = await db.query.lobbies.findFirst({
-      where: eq(lobbies.code, code),
-    });
-    if (!lobby) throw new Error("Lobby not found");
-    if (lobby.hostId !== session.user.id)
-      throw new Error("Only the host can view kicked players");
+  .middleware([hostMiddleware])
+  .handler(async ({ context }) => {
+    const { lobby } = context;
 
     const kicked = await db.query.lobbyPlayers.findMany({
       where: and(
@@ -253,18 +206,10 @@ export const getKickedPlayers = createServerFn({ method: "GET" })
   });
 
 export const unkickPlayer = createServerFn({ method: "POST" })
+  .middleware([hostMiddleware])
   .inputValidator(lobbyPlayerSchema)
-  .handler(async ({ data }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
-    const lobby = await db.query.lobbies.findFirst({
-      where: eq(lobbies.code, data.code),
-    });
-    if (!lobby) throw new Error("Lobby not found");
-    if (lobby.hostId !== session.user.id)
-      throw new Error("Only the host can unkick players");
+  .handler(async ({ data, context }) => {
+    const { lobby } = context;
 
     await db
       .update(lobbyPlayers)

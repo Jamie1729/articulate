@@ -105,7 +105,7 @@ export function HostSidebar({
   const loadKickedPlayers = async () => {
     setLoadingKicked(true);
     try {
-      const players = await getKickedPlayers({ data: lobbyCode });
+      const players = await getKickedPlayers({ data: { code: lobbyCode } });
       setKickedPlayers(players);
     } catch {
       toast.error("Failed to load kicked players");

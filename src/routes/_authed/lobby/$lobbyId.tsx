@@ -136,7 +136,7 @@ function LobbyPage() {
 
   const handleStartGame = async () => {
     try {
-      const { gameId } = await startGame({ data: lobby.code });
+      const { gameId } = await startGame({ data: { code: lobby.code } });
       navigate({ to: "/game/$gameId", params: { gameId } });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to start game");

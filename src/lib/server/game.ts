@@ -1,7 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { eq, and, inArray, notInArray, sql, asc } from "drizzle-orm";
-import { auth } from "../auth";
 import { db } from "../db";
 import { broadcastGameChanged } from "../game-channel";
 import { broadcastLobbyChanged } from "../lobby-channel";
@@ -15,7 +13,10 @@ import {
 } from "../schema";
 import type { LobbySettings, GameCard, GameTeamState } from "../types";
 import { shuffle } from "../utils";
-import { gameIdSchema, lobbyCodeSchema, playCardSchema } from "../validators";
+import { gameIdSchema, playCardSchema } from "../validators";
+import { authMiddleware } from "./auth-middleware";
+import { requireLobbyMember } from "./lobby-member";
+import { hostMiddleware } from "./lobby-middleware";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -198,21 +199,9 @@ async function endTurn(game: GameRow) {
 // ── Server functions ──────────────────────────────────────────────────────────
 
 export const startGame = createServerFn({ method: "POST" })
-  .inputValidator(lobbyCodeSchema)
-  .handler(async ({ data: code }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
-    const [lobby] = await db
-      .select()
-      .from(lobbies)
-      .where(eq(lobbies.code, code))
-      .limit(1);
-
-    if (!lobby) throw new Error("Lobby not found");
-    if (lobby.hostId !== session.user.id)
-      throw new Error("Only the host can start the game");
+  .middleware([hostMiddleware])
+  .handler(async ({ context }) => {
+    const { lobby } = context;
     if (lobby.status !== "waiting")
       throw new Error("Lobby is not in waiting state");
 
@@ -285,13 +274,11 @@ export const startGame = createServerFn({ method: "POST" })
   });
 
 export const getGame = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
   .inputValidator(gameIdSchema)
-  .handler(async ({ data: gameId }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
+  .handler(async ({ data: gameId, context }) => {
     let game = await loadGame(gameId);
+    await requireLobbyMember(game.lobbyId, context.user.id);
 
     // There's no server timer: the first load after time is up ends the turn
     if (isTurnExpired(game)) {
@@ -329,24 +316,21 @@ export const getGame = createServerFn({ method: "GET" })
       game: {
         ...game,
         currentCard:
-          game.currentDescriberId === session.user.id ? game.currentCard : null,
+          game.currentDescriberId === context.user.id ? game.currentCard : null,
         lobby: { ...lobby, players },
       },
       currentCategory: game.currentCard?.category ?? null,
-      currentUserId: session.user.id,
+      currentUserId: context.user.id,
     };
   });
 
 export const startTurn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .inputValidator(gameIdSchema)
-  .handler(async ({ data: gameId }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
+  .handler(async ({ data: gameId, context }) => {
     const game = await loadGame(gameId);
     if (game.status !== "waiting") throw new Error("Not between turns");
-    if (game.currentDescriberId !== session.user.id)
+    if (game.currentDescriberId !== context.user.id)
       throw new Error("Not your turn to describe");
 
     const card = await drawCard(game);
@@ -367,17 +351,14 @@ export const startTurn = createServerFn({ method: "POST" })
   });
 
 export const markCorrect = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .inputValidator(playCardSchema)
-  .handler(async ({ data: { gameId, word } }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
+  .handler(async ({ data: { gameId, word }, context }) => {
     const game = await loadGame(gameId);
     const { currentCard, settings } = game;
     if (game.status !== "active" || !currentCard)
       throw new Error("No active turn");
-    if (game.currentDescriberId !== session.user.id)
+    if (game.currentDescriberId !== context.user.id)
       throw new Error("Not your turn to describe");
     // A late double-tap would otherwise act on a card nobody has seen
     if (currentCard.word !== word) return;
@@ -416,7 +397,7 @@ export const markCorrect = createServerFn({ method: "POST" })
         id: crypto.randomUUID(),
         gameId,
         teamNumber: game.currentTeam,
-        describerId: session.user.id,
+        describerId: context.user.id,
         card: currentCard,
         outcome: "correct",
         createdAt: new Date(),
@@ -428,16 +409,13 @@ export const markCorrect = createServerFn({ method: "POST" })
   });
 
 export const skipCard = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .inputValidator(playCardSchema)
-  .handler(async ({ data: { gameId, word } }) => {
-    const request = getRequest();
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new Error("Unauthorized");
-
+  .handler(async ({ data: { gameId, word }, context }) => {
     const game = await loadGame(gameId);
     if (game.status !== "active" || !game.currentCard)
       throw new Error("No active turn");
-    if (game.currentDescriberId !== session.user.id)
+    if (game.currentDescriberId !== context.user.id)
       throw new Error("Not your turn to describe");
     // A late double-tap would otherwise act on a card nobody has seen
     if (game.currentCard.word !== word) return;
