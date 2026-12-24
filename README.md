@@ -13,7 +13,7 @@ A web-based recreation of the Articulate board game. Players log in, create or j
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 26+
 - pnpm
 - A Supabase project
 
