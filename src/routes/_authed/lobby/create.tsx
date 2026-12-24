@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
 import { createLobby } from "@/lib/server/lobby";
-import type { LobbySettings } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +22,7 @@ import {
 } from "@/components/form-fields";
 import { Page, PageHeading } from "@/components/page";
 import { CategoriesField } from "@/components/lobby/categories-field";
+import { lobbySettingsForm } from "@/components/lobby/settings-form";
 import {
   SKIP_BEHAVIOUR_OPTIONS,
   SKIP_OPTIONS,
@@ -36,34 +36,11 @@ export const Route = createFileRoute("/_authed/lobby/create")({
   component: CreateLobbyPage,
 });
 
-const DEFAULTS: LobbySettings = {
-  numTeams: "2",
-  teamAssignment: "random",
-  minPlayersPerTeam: 2,
-  maxPlayersPerTeam: 8,
-  roundDuration: 30,
-  numSkips: "0",
-  skipBehaviour: "back",
-  winCondition: "board",
-  boardSize: 40,
-  numRounds: 5,
-  categories: {
-    Object: true,
-    Nature: true,
-    Random: true,
-    Person: true,
-    Action: true,
-    World: true,
-  },
-  customWords: "",
-  allowDuplicates: false,
-};
-
 function CreateLobbyPage() {
   const navigate = useNavigate();
 
   const form = useForm({
-    defaultValues: DEFAULTS,
+    ...lobbySettingsForm,
     onSubmit: async ({ value }) => {
       const { code } = await createLobby({ data: value });
       navigate({ to: "/lobby/$lobbyId", params: { lobbyId: code } });
@@ -77,6 +54,7 @@ function CreateLobbyPage() {
         description="Configure your game settings"
       />
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           form.handleSubmit();
@@ -114,8 +92,9 @@ function CreateLobbyPage() {
                   label="Min players per team"
                   value={field.state.value}
                   onChange={field.handleChange}
+                  errors={field.state.meta.errors}
                   min={1}
-                  max={10}
+                  max={20}
                 />
               )}
             </form.Field>
@@ -125,6 +104,7 @@ function CreateLobbyPage() {
                   label="Max players per team"
                   value={field.state.value}
                   onChange={field.handleChange}
+                  errors={field.state.meta.errors}
                   min={1}
                   max={20}
                 />
@@ -213,8 +193,9 @@ function CreateLobbyPage() {
                       label="Number of rounds"
                       value={field.state.value}
                       onChange={field.handleChange}
+                      errors={field.state.meta.errors}
                       min={1}
-                      max={20}
+                      max={50}
                     />
                   )}
                 </form.Field>
@@ -231,6 +212,7 @@ function CreateLobbyPage() {
               <CategoriesField
                 value={field.state.value}
                 onChange={field.handleChange}
+                errors={field.state.meta.errors}
               />
             )}
           </form.Field>
@@ -250,6 +232,7 @@ function CreateLobbyPage() {
                 label="Custom words"
                 value={field.state.value}
                 onChange={field.handleChange}
+                errors={field.state.meta.errors}
                 description="One word or phrase per line, added to the deck alongside standard cards"
                 placeholder={
                   "Quantum entanglement\nSteve Irwin\nThe Eiffel Tower"

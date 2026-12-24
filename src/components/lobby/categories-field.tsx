@@ -1,14 +1,21 @@
-import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
-import { SwitchField } from "@/components/form-fields";
+import {
+  FieldDescription,
+  FieldError,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { SwitchField, type FieldErrors } from "@/components/form-fields";
 import type { LobbySettings } from "@/lib/types";
 import { CATEGORIES } from "./settings-options";
 
 export function CategoriesField({
   value,
   onChange,
+  errors,
 }: {
   value: LobbySettings["categories"];
   onChange: (value: LobbySettings["categories"]) => void;
+  errors?: FieldErrors;
 }) {
   return (
     <FieldSet>
@@ -24,6 +31,7 @@ export function CategoriesField({
           />
         ))}
       </div>
+      <FieldError errors={errors} />
     </FieldSet>
   );
 }

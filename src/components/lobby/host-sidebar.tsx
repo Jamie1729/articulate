@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { useForm } from "@tanstack/react-form";
 import { RotateCcwIcon, SettingsIcon, UserXIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +47,7 @@ import {
 } from "@/lib/server/lobby";
 import type { LobbySettings } from "@/lib/types";
 import { CategoriesField } from "./categories-field";
+import { lobbySettingsForm } from "./settings-form";
 import {
   SKIP_BEHAVIOUR_OPTIONS,
   SKIP_OPTIONS,
@@ -68,39 +70,36 @@ export function HostSidebar({
   onSettingsSaved,
 }: HostSidebarProps) {
   const [open, setOpen] = useState(false);
-  const [settings, setSettings] = useState<LobbySettings>(initialSettings);
-  const [saving, setSaving] = useState(false);
   const [kickedPlayers, setKickedPlayers] = useState<KickedPlayer[] | null>(
     null,
   );
   const [tab, setTab] = useState<"settings" | "kicked">("settings");
   const [loadingKicked, setLoadingKicked] = useState(false);
 
-  const set = <K extends keyof LobbySettings>(
-    key: K,
-    value: LobbySettings[K],
-  ) => setSettings((s) => ({ ...s, [key]: value }));
+  const formId = useId();
+  const form = useForm({
+    ...lobbySettingsForm,
+    defaultValues: initialSettings,
+    onSubmit: async ({ value }) => {
+      try {
+        await updateLobbySettings({
+          data: { code: lobbyCode, settings: value },
+        });
+        toast.success("Settings saved");
+        onSettingsSaved();
+        setOpen(false);
+      } catch {
+        toast.error("Failed to save settings");
+      }
+    },
+  });
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
-      setSettings(initialSettings);
+      form.reset(initialSettings);
       setTab("settings");
     }
     setOpen(next);
-  };
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await updateLobbySettings({ data: { code: lobbyCode, settings } });
-      toast.success("Settings saved");
-      onSettingsSaved();
-      setOpen(false);
-    } catch {
-      toast.error("Failed to save settings");
-    } finally {
-      setSaving(false);
-    }
   };
 
   const loadKickedPlayers = async () => {
@@ -158,113 +157,190 @@ export function HostSidebar({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="settings" className="overflow-y-auto p-4">
-            <FieldGroup>
-              <FieldSet>
-                <FieldLegend>Teams</FieldLegend>
-                <FieldGroup>
-                  <div className="grid grid-cols-2 gap-3">
-                    <SelectField
-                      label="Number of teams"
-                      value={settings.numTeams}
-                      onChange={(v) => set("numTeams", v)}
-                      options={TEAM_COUNT_OPTIONS}
-                    />
-                    <SelectField
-                      label="Assignment"
-                      value={settings.teamAssignment}
-                      onChange={(v) => set("teamAssignment", v)}
-                      options={TEAM_ASSIGNMENT_OPTIONS}
-                    />
-                    <NumberField
-                      label="Min per team"
-                      value={settings.minPlayersPerTeam}
-                      onChange={(v) => set("minPlayersPerTeam", v)}
-                      min={1}
-                    />
-                    <NumberField
-                      label="Max per team"
-                      value={settings.maxPlayersPerTeam}
-                      onChange={(v) => set("maxPlayersPerTeam", v)}
-                      min={1}
-                    />
-                  </div>
-                </FieldGroup>
-              </FieldSet>
-              <FieldSeparator />
-              <FieldSet>
-                <FieldLegend>Turns</FieldLegend>
-                <FieldGroup>
-                  <div className="grid grid-cols-2 gap-3">
-                    <NumberField
-                      label="Duration (seconds)"
-                      value={settings.roundDuration}
-                      onChange={(v) => set("roundDuration", v)}
-                      min={10}
-                    />
-                    <SelectField
-                      label="Skips per round"
-                      value={settings.numSkips}
-                      onChange={(v) => set("numSkips", v)}
-                      options={SKIP_OPTIONS}
-                    />
-                  </div>
-                  <SelectField
-                    label="Skipped cards"
-                    value={settings.skipBehaviour}
-                    onChange={(v) => set("skipBehaviour", v)}
-                    options={SKIP_BEHAVIOUR_OPTIONS}
-                  />
-                </FieldGroup>
-              </FieldSet>
-              <FieldSeparator />
-              <FieldSet>
-                <FieldLegend>Winning condition</FieldLegend>
-                <FieldGroup>
-                  <SelectField
-                    label="Win by"
-                    value={settings.winCondition}
-                    onChange={(v) => set("winCondition", v)}
-                    options={WIN_CONDITION_OPTIONS}
-                  />
-                  {settings.winCondition === "board" ? (
-                    <NumberField
-                      label="Board size"
-                      value={settings.boardSize}
-                      onChange={(v) => set("boardSize", v)}
-                      min={5}
-                    />
-                  ) : (
-                    <NumberField
-                      label="Number of rounds"
-                      value={settings.numRounds}
-                      onChange={(v) => set("numRounds", v)}
-                      min={1}
-                    />
-                  )}
-                </FieldGroup>
-              </FieldSet>
-              <FieldSeparator />
-              <FieldSet>
-                <FieldLegend>Cards</FieldLegend>
-                <FieldGroup>
-                  <CategoriesField
-                    value={settings.categories}
-                    onChange={(v) => set("categories", v)}
-                  />
-                  <SwitchField
-                    label="Allow duplicate cards"
-                    value={settings.allowDuplicates}
-                    onChange={(v) => set("allowDuplicates", v)}
-                  />
-                  <TextareaField
-                    label="Custom words"
-                    value={settings.customWords}
-                    onChange={(v) => set("customWords", v)}
-                    placeholder="One word or phrase per line…"
-                  />
-                </FieldGroup>
-              </FieldSet>
-            </FieldGroup>
+            <form
+              id={formId}
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                form.handleSubmit();
+              }}
+            >
+              <FieldGroup>
+                <FieldSet>
+                  <FieldLegend>Teams</FieldLegend>
+                  <FieldGroup>
+                    <div className="grid grid-cols-2 gap-3">
+                      <form.Field name="numTeams">
+                        {(field) => (
+                          <SelectField
+                            label="Number of teams"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                            options={TEAM_COUNT_OPTIONS}
+                          />
+                        )}
+                      </form.Field>
+                      <form.Field name="teamAssignment">
+                        {(field) => (
+                          <SelectField
+                            label="Assignment"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                            options={TEAM_ASSIGNMENT_OPTIONS}
+                          />
+                        )}
+                      </form.Field>
+                      <form.Field name="minPlayersPerTeam">
+                        {(field) => (
+                          <NumberField
+                            label="Min per team"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                            errors={field.state.meta.errors}
+                            min={1}
+                            max={20}
+                          />
+                        )}
+                      </form.Field>
+                      <form.Field name="maxPlayersPerTeam">
+                        {(field) => (
+                          <NumberField
+                            label="Max per team"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                            errors={field.state.meta.errors}
+                            min={1}
+                            max={20}
+                          />
+                        )}
+                      </form.Field>
+                    </div>
+                  </FieldGroup>
+                </FieldSet>
+                <FieldSeparator />
+                <FieldSet>
+                  <FieldLegend>Turns</FieldLegend>
+                  <FieldGroup>
+                    <div className="grid grid-cols-2 gap-3">
+                      <form.Field name="roundDuration">
+                        {(field) => (
+                          <NumberField
+                            label="Duration (seconds)"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                            errors={field.state.meta.errors}
+                            min={10}
+                            max={300}
+                          />
+                        )}
+                      </form.Field>
+                      <form.Field name="numSkips">
+                        {(field) => (
+                          <SelectField
+                            label="Skips per round"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                            options={SKIP_OPTIONS}
+                          />
+                        )}
+                      </form.Field>
+                    </div>
+                    <form.Field name="skipBehaviour">
+                      {(field) => (
+                        <SelectField
+                          label="Skipped cards"
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                          options={SKIP_BEHAVIOUR_OPTIONS}
+                        />
+                      )}
+                    </form.Field>
+                  </FieldGroup>
+                </FieldSet>
+                <FieldSeparator />
+                <FieldSet>
+                  <FieldLegend>Winning condition</FieldLegend>
+                  <FieldGroup>
+                    <form.Field name="winCondition">
+                      {(field) => (
+                        <SelectField
+                          label="Win by"
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                          options={WIN_CONDITION_OPTIONS}
+                        />
+                      )}
+                    </form.Field>
+                    <form.Subscribe selector={(s) => s.values.winCondition}>
+                      {(winCondition) =>
+                        winCondition === "board" ? (
+                          <form.Field name="boardSize">
+                            {(field) => (
+                              <NumberField
+                                label="Board size"
+                                value={field.state.value}
+                                onChange={field.handleChange}
+                                errors={field.state.meta.errors}
+                                min={5}
+                                max={200}
+                              />
+                            )}
+                          </form.Field>
+                        ) : (
+                          <form.Field name="numRounds">
+                            {(field) => (
+                              <NumberField
+                                label="Number of rounds"
+                                value={field.state.value}
+                                onChange={field.handleChange}
+                                errors={field.state.meta.errors}
+                                min={1}
+                                max={50}
+                              />
+                            )}
+                          </form.Field>
+                        )
+                      }
+                    </form.Subscribe>
+                  </FieldGroup>
+                </FieldSet>
+                <FieldSeparator />
+                <FieldSet>
+                  <FieldLegend>Cards</FieldLegend>
+                  <FieldGroup>
+                    <form.Field name="categories">
+                      {(field) => (
+                        <CategoriesField
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                          errors={field.state.meta.errors}
+                        />
+                      )}
+                    </form.Field>
+                    <form.Field name="allowDuplicates">
+                      {(field) => (
+                        <SwitchField
+                          label="Allow duplicate cards"
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                        />
+                      )}
+                    </form.Field>
+                    <form.Field name="customWords">
+                      {(field) => (
+                        <TextareaField
+                          label="Custom words"
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                          errors={field.state.meta.errors}
+                          placeholder="One word or phrase per line…"
+                        />
+                      )}
+                    </form.Field>
+                  </FieldGroup>
+                </FieldSet>
+              </FieldGroup>
+            </form>
           </TabsContent>
           <TabsContent value="kicked" className="overflow-y-auto p-4">
             {loadingKicked && <Spinner className="mx-auto" />}
@@ -311,10 +387,14 @@ export function HostSidebar({
         </Tabs>
         {tab === "settings" && (
           <SheetFooter>
-            <Button onClick={handleSave} disabled={saving}>
-              {saving && <Spinner data-icon="inline-start" />}
-              {saving ? "Saving…" : "Save Settings"}
-            </Button>
+            <form.Subscribe selector={(s) => s.isSubmitting}>
+              {(saving) => (
+                <Button type="submit" form={formId} disabled={saving}>
+                  {saving && <Spinner data-icon="inline-start" />}
+                  {saving ? "Saving…" : "Save Settings"}
+                </Button>
+              )}
+            </form.Subscribe>
           </SheetFooter>
         )}
       </SheetContent>

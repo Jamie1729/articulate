@@ -3,6 +3,7 @@ import {
   Field,
   FieldContent,
   FieldDescription,
+  FieldError,
   FieldLabel,
   FieldTitle,
 } from "@/components/ui/field";
@@ -19,6 +20,8 @@ type FieldProps<T> = {
   value: T;
   onChange: (value: T) => void;
 };
+
+export type FieldErrors = ({ message?: string } | undefined)[];
 
 export function SelectField<T extends string>({
   label,
@@ -47,15 +50,18 @@ export function NumberField({
   description,
   value,
   onChange,
+  errors,
   min,
   max,
-}: FieldProps<number> & { min?: number; max?: number }) {
+}: FieldProps<number> & { errors?: FieldErrors; min?: number; max?: number }) {
   const id = useId();
+  const invalid = !!errors?.length;
   return (
-    <Field>
+    <Field data-invalid={invalid}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
+        aria-invalid={invalid}
         type="number"
         min={min}
         max={max}
@@ -63,6 +69,7 @@ export function NumberField({
         onChange={(e) => onChange(Number(e.target.value))}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
+      <FieldError errors={errors} />
     </Field>
   );
 }
@@ -72,20 +79,26 @@ export function TextareaField({
   description,
   value,
   onChange,
+  errors,
   ...props
-}: FieldProps<string> &
-  Omit<ComponentProps<"textarea">, "id" | "value" | "onChange">) {
+}: FieldProps<string> & { errors?: FieldErrors } & Omit<
+    ComponentProps<"textarea">,
+    "id" | "value" | "onChange"
+  >) {
   const id = useId();
+  const invalid = !!errors?.length;
   return (
-    <Field>
+    <Field data-invalid={invalid}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Textarea
         id={id}
+        aria-invalid={invalid}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         {...props}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
+      <FieldError errors={errors} />
     </Field>
   );
 }
