@@ -1,3 +1,16 @@
+export type GameCategory = "Object" | "Nature" | "Random" | "Person" | "Action" | "World";
+
+export type GameCard = {
+  word: string;
+  category: GameCategory;
+};
+
+export type GameTeamState = {
+  boardPosition: number;
+  score: number;
+  describerIndex: number;
+};
+
 export type LobbySettings = {
   numTeams: string;
   teamAssignment: "random" | "host" | "self";

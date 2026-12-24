@@ -17,6 +17,7 @@ import { Route as AuthedHomeRouteImport } from './routes/_authed/home'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedLobbyCreateRouteImport } from './routes/_authed/lobby/create'
 import { Route as AuthedLobbyLobbyIdRouteImport } from './routes/_authed/lobby/$lobbyId'
+import { Route as AuthedGameGameIdRouteImport } from './routes/_authed/game/$gameId'
 
 const RulesRoute = RulesRouteImport.update({
   id: '/rules',
@@ -57,12 +58,18 @@ const AuthedLobbyLobbyIdRoute = AuthedLobbyLobbyIdRouteImport.update({
   path: '/lobby/$lobbyId',
   getParentRoute: () => AuthedRouteRoute,
 } as any)
+const AuthedGameGameIdRoute = AuthedGameGameIdRouteImport.update({
+  id: '/game/$gameId',
+  path: '/game/$gameId',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/rules': typeof RulesRoute
   '/home': typeof AuthedHomeRoute
+  '/game/$gameId': typeof AuthedGameGameIdRoute
   '/lobby/$lobbyId': typeof AuthedLobbyLobbyIdRoute
   '/lobby/create': typeof AuthedLobbyCreateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/rules': typeof RulesRoute
   '/home': typeof AuthedHomeRoute
+  '/game/$gameId': typeof AuthedGameGameIdRoute
   '/lobby/$lobbyId': typeof AuthedLobbyLobbyIdRoute
   '/lobby/create': typeof AuthedLobbyCreateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/rules': typeof RulesRoute
   '/_authed/home': typeof AuthedHomeRoute
+  '/_authed/game/$gameId': typeof AuthedGameGameIdRoute
   '/_authed/lobby/$lobbyId': typeof AuthedLobbyLobbyIdRoute
   '/_authed/lobby/create': typeof AuthedLobbyCreateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/rules'
     | '/home'
+    | '/game/$gameId'
     | '/lobby/$lobbyId'
     | '/lobby/create'
     | '/api/auth/$'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/rules'
     | '/home'
+    | '/game/$gameId'
     | '/lobby/$lobbyId'
     | '/lobby/create'
     | '/api/auth/$'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/rules'
     | '/_authed/home'
+    | '/_authed/game/$gameId'
     | '/_authed/lobby/$lobbyId'
     | '/_authed/lobby/create'
     | '/api/auth/$'
@@ -184,17 +196,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedLobbyLobbyIdRouteImport
       parentRoute: typeof AuthedRouteRoute
     }
+    '/_authed/game/$gameId': {
+      id: '/_authed/game/$gameId'
+      path: '/game/$gameId'
+      fullPath: '/game/$gameId'
+      preLoaderRoute: typeof AuthedGameGameIdRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
   }
 }
 
 interface AuthedRouteRouteChildren {
   AuthedHomeRoute: typeof AuthedHomeRoute
+  AuthedGameGameIdRoute: typeof AuthedGameGameIdRoute
   AuthedLobbyLobbyIdRoute: typeof AuthedLobbyLobbyIdRoute
   AuthedLobbyCreateRoute: typeof AuthedLobbyCreateRoute
 }
 
 const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
   AuthedHomeRoute: AuthedHomeRoute,
+  AuthedGameGameIdRoute: AuthedGameGameIdRoute,
   AuthedLobbyLobbyIdRoute: AuthedLobbyLobbyIdRoute,
   AuthedLobbyCreateRoute: AuthedLobbyCreateRoute,
 }

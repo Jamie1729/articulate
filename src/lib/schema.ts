@@ -8,14 +8,18 @@ import {
   jsonb,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
-import type { LobbySettings } from "./types";
+import type { LobbySettings, GameCard, GameTeamState } from "./types";
 
 export const lobbyStatusEnum = pgEnum("lobby_status", [
   "waiting",
   "playing",
   "finished",
 ]);
-export const gameStatusEnum = pgEnum("game_status", ["active", "finished"]);
+export const gameStatusEnum = pgEnum("game_status", [
+  "waiting",
+  "active",
+  "finished",
+]);
 export const lobbyPlayerStatusEnum = pgEnum("lobby_player_status", [
   "active",
   "kicked",
@@ -28,6 +32,7 @@ export const cardCategoryEnum = pgEnum("card_category", [
   "Action",
   "World",
 ]);
+export const turnOutcomeEnum = pgEnum("turn_outcome", ["correct", "timeout"]);
 
 // BetterAuth required tables
 export const user = pgTable("user", {
@@ -89,6 +94,7 @@ export const lobbies = pgTable("lobbies", {
     .references(() => user.id),
   status: lobbyStatusEnum("status").notNull().default("waiting"),
   settings: jsonb("settings").notNull().$type<LobbySettings>(),
+  currentGameId: text("current_game_id"),
   createdAt: timestamp("created_at").notNull(),
 });
 
@@ -110,10 +116,36 @@ export const games = pgTable("games", {
   lobbyId: text("lobby_id")
     .notNull()
     .references(() => lobbies.id),
-  currentTeam: integer("current_team").notNull().default(0),
-  boardPositions: jsonb("board_positions").notNull().default([]),
-  status: gameStatusEnum("status").notNull().default("active"),
+  status: gameStatusEnum("status").notNull().default("waiting"),
+  settings: jsonb("settings").notNull().$type<LobbySettings>(),
+  currentTeam: integer("current_team").notNull().default(1),
+  currentDescriberId: text("current_describer_id").references(() => user.id),
+  currentCard: jsonb("current_card").$type<GameCard>(),
+  turnStartedAt: timestamp("turn_started_at"),
+  roundNumber: integer("round_number").notNull().default(1),
+  skipsUsed: integer("skips_used").notNull().default(0),
+  teamStates: jsonb("team_states").notNull().$type<GameTeamState[]>(),
   createdAt: timestamp("created_at").notNull(),
+});
+
+export const gameTurns = pgTable("game_turns", {
+  id: text("id").primaryKey(),
+  gameId: text("game_id")
+    .notNull()
+    .references(() => games.id, { onDelete: "cascade" }),
+  teamNumber: integer("team_number").notNull(),
+  describerId: text("describer_id")
+    .notNull()
+    .references(() => user.id),
+  card: jsonb("card").notNull().$type<GameCard>(),
+  outcome: turnOutcomeEnum("outcome").notNull(),
+  createdAt: timestamp("created_at").notNull(),
+});
+
+export const cards = pgTable("cards", {
+  id: text("id").primaryKey(),
+  category: cardCategoryEnum("category").notNull(),
+  word: text("word").notNull(),
 });
 
 export const lobbiesRelations = relations(lobbies, ({ many }) => ({
@@ -128,8 +160,15 @@ export const lobbyPlayersRelations = relations(lobbyPlayers, ({ one }) => ({
   user: one(user, { fields: [lobbyPlayers.userId], references: [user.id] }),
 }));
 
-export const cards = pgTable("cards", {
-  id: text("id").primaryKey(),
-  category: cardCategoryEnum("category").notNull(),
-  word: text("word").notNull(),
-});
+export const gamesRelations = relations(games, ({ one, many }) => ({
+  lobby: one(lobbies, { fields: [games.lobbyId], references: [lobbies.id] }),
+  turns: many(gameTurns),
+}));
+
+export const gameTurnsRelations = relations(gameTurns, ({ one }) => ({
+  game: one(games, { fields: [gameTurns.gameId], references: [games.id] }),
+  describer: one(user, {
+    fields: [gameTurns.describerId],
+    references: [user.id],
+  }),
+}));

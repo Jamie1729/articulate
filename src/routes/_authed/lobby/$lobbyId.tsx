@@ -18,6 +18,7 @@ import {
   kickPlayer,
   leaveLobby,
 } from "@/lib/server/lobby";
+import { startGame } from "@/lib/server/game";
 import { PlayerItem } from "@/components/lobby/player-item";
 
 function KickedErrorComponent() {
@@ -176,6 +177,22 @@ function LobbyPage() {
     await kickPlayer({ data: { code: lobby.code, userId } });
     router.invalidate();
   };
+
+  const handleStartGame = async () => {
+    try {
+      const { gameId } = await startGame({ data: lobby.code });
+      navigate({ to: "/game/$gameId", params: { gameId } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to start game");
+    }
+  };
+
+  // Redirect all players when the host starts the game
+  useEffect(() => {
+    if (lobby.currentGameId) {
+      navigate({ to: "/game/$gameId", params: { gameId: lobby.currentGameId } });
+    }
+  }, [lobby.currentGameId]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -339,7 +356,12 @@ function LobbyPage() {
 
         <div className="pt-4">
           {isHost ? (
-            <Button size="lg" className="w-full" disabled={!canStart}>
+            <Button
+              size="lg"
+              className="w-full"
+              disabled={!canStart}
+              onClick={handleStartGame}
+            >
               {canStart
                 ? "Start Game"
                 : `${unassigned.length} player${unassigned.length !== 1 ? "s" : ""} still unassigned`}

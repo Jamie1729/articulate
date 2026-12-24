@@ -5,7 +5,6 @@ import { auth } from "../auth";
 import { db } from "../db";
 import { lobbies, lobbyPlayers } from "../schema";
 import type { LobbySettings } from "../types";
-import { settings } from "node:cluster";
 
 export const createLobby = createServerFn({ method: "POST" })
   .inputValidator((data: LobbySettings) => data)
