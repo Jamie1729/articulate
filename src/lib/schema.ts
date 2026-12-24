@@ -29,6 +29,9 @@ export const cardCategoryEnum = pgEnum("card_category", [
   "World",
 ]);
 
+// RLS is on with no policies, so Supabase's public API can't reach any table.
+// The server connects as the table owner, which bypasses RLS.
+
 // BetterAuth required tables
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -38,7 +41,7 @@ export const user = pgTable("user", {
   image: text("image"),
   createdAt: timestamp("created_at").notNull(),
   updatedAt: timestamp("updated_at").notNull(),
-});
+}).enableRLS();
 
 export const session = pgTable("session", {
   id: text("id").primaryKey(),
@@ -51,7 +54,7 @@ export const session = pgTable("session", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-});
+}).enableRLS();
 
 export const account = pgTable("account", {
   id: text("id").primaryKey(),
@@ -69,7 +72,7 @@ export const account = pgTable("account", {
   password: text("password"),
   createdAt: timestamp("created_at").notNull(),
   updatedAt: timestamp("updated_at").notNull(),
-});
+}).enableRLS();
 
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),
@@ -78,7 +81,7 @@ export const verification = pgTable("verification", {
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at"),
   updatedAt: timestamp("updated_at"),
-});
+}).enableRLS();
 
 // Game tables
 export const lobbies = pgTable("lobbies", {
@@ -90,7 +93,7 @@ export const lobbies = pgTable("lobbies", {
   status: lobbyStatusEnum("status").notNull().default("waiting"),
   settings: jsonb("settings").notNull().$type<LobbySettings>(),
   createdAt: timestamp("created_at").notNull(),
-});
+}).enableRLS();
 
 export const lobbyPlayers = pgTable("lobby_players", {
   id: text("id").primaryKey(),
@@ -103,7 +106,7 @@ export const lobbyPlayers = pgTable("lobby_players", {
   teamNumber: integer("team_number"),
   status: lobbyPlayerStatusEnum("status").notNull().default("active"),
   joinedAt: timestamp("joined_at").notNull(),
-});
+}).enableRLS();
 
 export const games = pgTable("games", {
   id: text("id").primaryKey(),
@@ -114,7 +117,7 @@ export const games = pgTable("games", {
   boardPositions: jsonb("board_positions").notNull().default([]),
   status: gameStatusEnum("status").notNull().default("active"),
   createdAt: timestamp("created_at").notNull(),
-});
+}).enableRLS();
 
 export const lobbiesRelations = relations(lobbies, ({ many }) => ({
   players: many(lobbyPlayers),
@@ -132,4 +135,4 @@ export const cards = pgTable("cards", {
   id: text("id").primaryKey(),
   category: cardCategoryEnum("category").notNull(),
   word: text("word").notNull(),
-});
+}).enableRLS();
