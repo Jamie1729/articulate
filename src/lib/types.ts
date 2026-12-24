@@ -1,4 +1,7 @@
-export type GameCategory = "Object" | "Nature" | "Random" | "Person" | "Action" | "World";
+import type { z } from "zod";
+import type { gameCategorySchema, lobbySettingsSchema } from "./validators";
+
+export type GameCategory = z.infer<typeof gameCategorySchema>;
 
 export type GameCard = {
   word: string;
@@ -11,25 +14,4 @@ export type GameTeamState = {
   describerIndex: number;
 };
 
-export type LobbySettings = {
-  numTeams: string;
-  teamAssignment: "random" | "host" | "self";
-  minPlayersPerTeam: number;
-  maxPlayersPerTeam: number;
-  roundDuration: number;
-  numSkips: string;
-  skipBehaviour: "back" | "discard";
-  winCondition: "board" | "rounds";
-  boardSize: number;
-  numRounds: number;
-  categories: {
-    Object: boolean;
-    Nature: boolean;
-    Random: boolean;
-    Person: boolean;
-    Action: boolean;
-    World: boolean;
-  };
-  customWords: string;
-  allowDuplicates: boolean;
-};
+export type LobbySettings = z.infer<typeof lobbySettingsSchema>;

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
 import { createLobby } from "@/lib/server/lobby";
+import type { LobbySettings } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,15 +36,15 @@ export const Route = createFileRoute("/_authed/lobby/create")({
   component: CreateLobbyPage,
 });
 
-const DEFAULTS = {
+const DEFAULTS: LobbySettings = {
   numTeams: "2",
-  teamAssignment: "random" as "random" | "host" | "self",
+  teamAssignment: "random",
   minPlayersPerTeam: 2,
   maxPlayersPerTeam: 8,
   roundDuration: 30,
   numSkips: "0",
-  skipBehaviour: "back" as "back" | "discard",
-  winCondition: "board" as "board" | "rounds",
+  skipBehaviour: "back",
+  winCondition: "board",
   boardSize: 40,
   numRounds: 5,
   categories: {

@@ -5,10 +5,17 @@ import { auth } from "../auth";
 import { db } from "../db";
 import { broadcastLobbyChanged } from "../lobby-channel";
 import { lobbies, lobbyPlayers } from "../schema";
-import type { LobbySettings } from "../types";
+import {
+  assignTeamSchema,
+  lobbyCodeSchema,
+  lobbyPlayerSchema,
+  lobbySettingsSchema,
+  setTeamSchema,
+  updateSettingsSchema,
+} from "../validators";
 
 export const createLobby = createServerFn({ method: "POST" })
-  .inputValidator((data: LobbySettings) => data)
+  .inputValidator(lobbySettingsSchema)
   .handler(async ({ data }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -31,7 +38,7 @@ export const createLobby = createServerFn({ method: "POST" })
   });
 
 export const joinAndGetLobby = createServerFn({ method: "POST" })
-  .inputValidator((code: string) => code)
+  .inputValidator(lobbyCodeSchema)
   .handler(async ({ data: code }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -85,7 +92,7 @@ export const joinAndGetLobby = createServerFn({ method: "POST" })
   });
 
 export const setTeam = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; teamNumber: number | null }) => data)
+  .inputValidator(setTeamSchema)
   .handler(async ({ data }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -110,9 +117,7 @@ export const setTeam = createServerFn({ method: "POST" })
   });
 
 export const assignTeam = createServerFn({ method: "POST" })
-  .inputValidator(
-    (data: { code: string; userId: string; teamNumber: number | null }) => data,
-  )
+  .inputValidator(assignTeamSchema)
   .handler(async ({ data }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -139,7 +144,7 @@ export const assignTeam = createServerFn({ method: "POST" })
   });
 
 export const kickPlayer = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; userId: string }) => data)
+  .inputValidator(lobbyPlayerSchema)
   .handler(async ({ data }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -168,7 +173,7 @@ export const kickPlayer = createServerFn({ method: "POST" })
   });
 
 export const leaveLobby = createServerFn({ method: "POST" })
-  .inputValidator((code: string) => code)
+  .inputValidator(lobbyCodeSchema)
   .handler(async ({ data: code }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -192,7 +197,7 @@ export const leaveLobby = createServerFn({ method: "POST" })
   });
 
 export const updateLobbySettings = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; settings: LobbySettings }) => data)
+  .inputValidator(updateSettingsSchema)
   .handler(async ({ data }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -223,7 +228,7 @@ export const updateLobbySettings = createServerFn({ method: "POST" })
   });
 
 export const getKickedPlayers = createServerFn({ method: "GET" })
-  .inputValidator((code: string) => code)
+  .inputValidator(lobbyCodeSchema)
   .handler(async ({ data: code }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -248,7 +253,7 @@ export const getKickedPlayers = createServerFn({ method: "GET" })
   });
 
 export const unkickPlayer = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; userId: string }) => data)
+  .inputValidator(lobbyPlayerSchema)
   .handler(async ({ data }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });

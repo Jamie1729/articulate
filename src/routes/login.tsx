@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { authClient } from "@/lib/auth-client";
+import { loginSearchSchema } from "@/lib/validators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
@@ -15,9 +16,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search) => ({
-    redirect: (search.redirect as string) || "/home",
-  }),
+  validateSearch: loginSearchSchema,
   beforeLoad: ({ context, search }) => {
     if (context.auth?.isAuthenticated) {
       throw redirect({ to: search.redirect });

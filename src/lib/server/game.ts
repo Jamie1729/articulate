@@ -5,9 +5,17 @@ import { auth } from "../auth";
 import { db } from "../db";
 import { broadcastGameChanged } from "../game-channel";
 import { broadcastLobbyChanged } from "../lobby-channel";
-import { lobbies, lobbyPlayers, games, gameTurns, cards, user } from "../schema";
+import {
+  lobbies,
+  lobbyPlayers,
+  games,
+  gameTurns,
+  cards,
+  user,
+} from "../schema";
 import type { LobbySettings, GameCard, GameTeamState } from "../types";
 import { shuffle } from "../utils";
+import { gameIdSchema, lobbyCodeSchema, playCardSchema } from "../validators";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -190,7 +198,7 @@ async function endTurn(game: GameRow) {
 // ── Server functions ──────────────────────────────────────────────────────────
 
 export const startGame = createServerFn({ method: "POST" })
-  .inputValidator((code: string) => code)
+  .inputValidator(lobbyCodeSchema)
   .handler(async ({ data: code }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -277,7 +285,7 @@ export const startGame = createServerFn({ method: "POST" })
   });
 
 export const getGame = createServerFn({ method: "GET" })
-  .inputValidator((gameId: string) => gameId)
+  .inputValidator(gameIdSchema)
   .handler(async ({ data: gameId }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -321,9 +329,7 @@ export const getGame = createServerFn({ method: "GET" })
       game: {
         ...game,
         currentCard:
-          game.currentDescriberId === session.user.id
-            ? game.currentCard
-            : null,
+          game.currentDescriberId === session.user.id ? game.currentCard : null,
         lobby: { ...lobby, players },
       },
       currentCategory: game.currentCard?.category ?? null,
@@ -332,7 +338,7 @@ export const getGame = createServerFn({ method: "GET" })
   });
 
 export const startTurn = createServerFn({ method: "POST" })
-  .inputValidator((gameId: string) => gameId)
+  .inputValidator(gameIdSchema)
   .handler(async ({ data: gameId }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -361,7 +367,7 @@ export const startTurn = createServerFn({ method: "POST" })
   });
 
 export const markCorrect = createServerFn({ method: "POST" })
-  .inputValidator((data: { gameId: string; word: string }) => data)
+  .inputValidator(playCardSchema)
   .handler(async ({ data: { gameId, word } }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -422,7 +428,7 @@ export const markCorrect = createServerFn({ method: "POST" })
   });
 
 export const skipCard = createServerFn({ method: "POST" })
-  .inputValidator((data: { gameId: string; word: string }) => data)
+  .inputValidator(playCardSchema)
   .handler(async ({ data: { gameId, word } }) => {
     const request = getRequest();
     const session = await auth.api.getSession({ headers: request.headers });

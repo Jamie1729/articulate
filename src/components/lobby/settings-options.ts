@@ -1,24 +1,20 @@
 import type { Option } from "@/components/option-select";
-import type { GameCategory, LobbySettings } from "@/lib/types";
+import type { LobbySettings } from "@/lib/types";
+import { gameCategorySchema, lobbySettingsSchema } from "@/lib/validators";
 
-export const CATEGORIES: GameCategory[] = [
-  "Object",
-  "Nature",
-  "Random",
-  "Person",
-  "Action",
-  "World",
-];
+const { numTeams, numSkips } = lobbySettingsSchema.shape;
 
-export const TEAM_COUNT_OPTIONS: Option[] = ["2", "3", "4", "5", "6"].map(
-  (n) => ({ value: n, label: `${n} teams` }),
-);
+export const CATEGORIES = gameCategorySchema.options;
 
-export const SKIP_OPTIONS: Option[] = [
-  { value: "0", label: "None" },
-  ...["1", "2", "3", "4", "5"].map((n) => ({ value: n, label: n })),
-  { value: "unlimited", label: "Unlimited" },
-];
+export const TEAM_COUNT_OPTIONS: Option<LobbySettings["numTeams"]>[] =
+  numTeams.options.map((n) => ({ value: n, label: `${n} teams` }));
+
+const SKIP_LABELS: Partial<Record<LobbySettings["numSkips"], string>> = {
+  "0": "None",
+  unlimited: "Unlimited",
+};
+export const SKIP_OPTIONS: Option<LobbySettings["numSkips"]>[] =
+  numSkips.options.map((n) => ({ value: n, label: SKIP_LABELS[n] ?? n }));
 
 export const TEAM_ASSIGNMENT_OPTIONS: Option<
   LobbySettings["teamAssignment"]
