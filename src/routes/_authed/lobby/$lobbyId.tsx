@@ -18,6 +18,7 @@ import {
   kickPlayer,
   leaveLobby,
 } from "@/lib/server/lobby";
+import { startGame } from "@/lib/server/game";
 import { PlayerCard } from "@/components/lobby/player-card";
 import { PlayerItem, type Player } from "@/components/lobby/player-item";
 import { Page, PageHeading } from "@/components/page";
@@ -133,6 +134,25 @@ function LobbyPage() {
     router.invalidate();
   };
 
+  const handleStartGame = async () => {
+    try {
+      const { gameId } = await startGame({ data: lobby.code });
+      navigate({ to: "/game/$gameId", params: { gameId } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to start game");
+    }
+  };
+
+  // Redirect all players when the host starts the game
+  useEffect(() => {
+    if (lobby.currentGameId) {
+      navigate({
+        to: "/game/$gameId",
+        params: { gameId: lobby.currentGameId },
+      });
+    }
+  }, [lobby.currentGameId]);
+
   const isRandom = teamAssignment === "random";
 
   const renderPlayer = (player: Player) => {
@@ -237,7 +257,7 @@ function LobbyPage() {
       )}
 
       {isHost ? (
-        <Button size="lg" disabled={!canStart}>
+        <Button size="lg" disabled={!canStart} onClick={handleStartGame}>
           {canStart
             ? "Start Game"
             : `${pluralise(unassigned.length, "player")} still unassigned`}
