@@ -1,12 +1,17 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
-import { useForm } from "@tanstack/react-form";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { authClient } from "@/lib/auth-client";
-import { loginSearchSchema } from "@/lib/validators";
+import {
+  loginSearchSchema,
+  signInSchema,
+  signUpSchema,
+} from "@/lib/validators";
 import { Page } from "@/components/page";
+import { TextField } from "@/components/form-fields";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { FieldError, FieldGroup } from "@/components/ui/field";
 import {
   Card,
   CardContent,
@@ -75,6 +80,9 @@ function SignInForm({ redirectTo }: { redirectTo: string }) {
 
   const form = useForm({
     defaultValues: { email: "", password: "" },
+    // Check on submit, then on every change until it's fixed
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: signInSchema },
     onSubmit: async ({ value }) => {
       setServerError("");
       const result = await authClient.signIn.email(value);
@@ -88,93 +96,51 @@ function SignInForm({ redirectTo }: { redirectTo: string }) {
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
       }}
-      className="flex flex-col gap-4"
     >
-      {serverError && <p className="text-sm text-destructive">{serverError}</p>}
-
-      <form.Field
-        name="email"
-        validators={{
-          onBlur: ({ value }) =>
-            !value
-              ? "Required"
-              : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-                ? "Invalid email"
-                : undefined,
-        }}
-      >
-        {(field) => (
-          <Field
-            data-invalid={
-              field.state.meta.isTouched && !field.state.meta.isValid
-            }
-          >
-            <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-            <Input
-              id={field.name}
+      <FieldGroup>
+        {serverError && <FieldError>{serverError}</FieldError>}
+        <form.Field name="email">
+          {(field) => (
+            <TextField
+              label="Email"
               type="email"
+              autoComplete="email"
               placeholder="you@example.com"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
+              onChange={field.handleChange}
               onBlur={field.handleBlur}
+              errors={field.state.meta.errors}
             />
-            {field.state.meta.isTouched && (
-              <FieldError
-                errors={field.state.meta.errors.map((e) => ({
-                  message: String(e),
-                }))}
-              />
-            )}
-          </Field>
-        )}
-      </form.Field>
-
-      <form.Field
-        name="password"
-        validators={{
-          onBlur: ({ value }) => (!value ? "Required" : undefined),
-        }}
-      >
-        {(field) => (
-          <Field
-            data-invalid={
-              field.state.meta.isTouched && !field.state.meta.isValid
-            }
-          >
-            <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-            <Input
-              id={field.name}
+          )}
+        </form.Field>
+        <form.Field name="password">
+          {(field) => (
+            <TextField
+              label="Password"
               type="password"
+              autoComplete="current-password"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
+              onChange={field.handleChange}
               onBlur={field.handleBlur}
+              errors={field.state.meta.errors}
             />
-            {field.state.meta.isTouched && (
-              <FieldError
-                errors={field.state.meta.errors.map((e) => ({
-                  message: String(e),
-                }))}
-              />
-            )}
-          </Field>
-        )}
-      </form.Field>
+          )}
+        </form.Field>
 
-      <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
-        {([canSubmit, isSubmitting]) => (
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={!canSubmit || isSubmitting}
-          >
-            {isSubmitting ? "Signing in…" : "Sign In"}
-          </Button>
-        )}
-      </form.Subscribe>
+        <form.Subscribe selector={(s) => s.isSubmitting}>
+          {(isSubmitting) => (
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Spinner data-icon="inline-start" />}
+              {isSubmitting ? "Signing in…" : "Sign In"}
+            </Button>
+          )}
+        </form.Subscribe>
+      </FieldGroup>
     </form>
   );
 }
@@ -184,6 +150,9 @@ function SignUpForm({ redirectTo }: { redirectTo: string }) {
 
   const form = useForm({
     defaultValues: { name: "", email: "", password: "" },
+    // Check on submit, then on every change until it's fixed
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: signUpSchema },
     onSubmit: async ({ value }) => {
       setServerError("");
       const result = await authClient.signUp.email(value);
@@ -197,129 +166,64 @@ function SignUpForm({ redirectTo }: { redirectTo: string }) {
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
       }}
-      className="flex flex-col gap-4"
     >
-      {serverError && <p className="text-sm text-destructive">{serverError}</p>}
-
-      <form.Field
-        name="name"
-        validators={{
-          onBlur: ({ value }) => (!value ? "Required" : undefined),
-        }}
-      >
-        {(field) => (
-          <Field
-            data-invalid={
-              field.state.meta.isTouched && !field.state.meta.isValid
-            }
-          >
-            <FieldLabel htmlFor={field.name}>Display name</FieldLabel>
-            <Input
-              id={field.name}
+      <FieldGroup>
+        {serverError && <FieldError>{serverError}</FieldError>}
+        <form.Field name="name">
+          {(field) => (
+            <TextField
+              label="Display name"
+              autoComplete="nickname"
               placeholder="e.g. Jamie"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
+              onChange={field.handleChange}
               onBlur={field.handleBlur}
+              errors={field.state.meta.errors}
             />
-            {field.state.meta.isTouched && (
-              <FieldError
-                errors={field.state.meta.errors.map((e) => ({
-                  message: String(e),
-                }))}
-              />
-            )}
-          </Field>
-        )}
-      </form.Field>
-
-      <form.Field
-        name="email"
-        validators={{
-          onBlur: ({ value }) =>
-            !value
-              ? "Required"
-              : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-                ? "Invalid email"
-                : undefined,
-        }}
-      >
-        {(field) => (
-          <Field
-            data-invalid={
-              field.state.meta.isTouched && !field.state.meta.isValid
-            }
-          >
-            <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-            <Input
-              id={field.name}
+          )}
+        </form.Field>
+        <form.Field name="email">
+          {(field) => (
+            <TextField
+              label="Email"
               type="email"
+              autoComplete="email"
               placeholder="you@example.com"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
+              onChange={field.handleChange}
               onBlur={field.handleBlur}
+              errors={field.state.meta.errors}
             />
-            {field.state.meta.isTouched && (
-              <FieldError
-                errors={field.state.meta.errors.map((e) => ({
-                  message: String(e),
-                }))}
-              />
-            )}
-          </Field>
-        )}
-      </form.Field>
-
-      <form.Field
-        name="password"
-        validators={{
-          onBlur: ({ value }) =>
-            !value
-              ? "Required"
-              : value.length < 8
-                ? "At least 8 characters"
-                : undefined,
-        }}
-      >
-        {(field) => (
-          <Field
-            data-invalid={
-              field.state.meta.isTouched && !field.state.meta.isValid
-            }
-          >
-            <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-            <Input
-              id={field.name}
+          )}
+        </form.Field>
+        <form.Field name="password">
+          {(field) => (
+            <TextField
+              label="Password"
               type="password"
+              autoComplete="new-password"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
+              onChange={field.handleChange}
               onBlur={field.handleBlur}
+              errors={field.state.meta.errors}
             />
-            {field.state.meta.isTouched && (
-              <FieldError
-                errors={field.state.meta.errors.map((e) => ({
-                  message: String(e),
-                }))}
-              />
-            )}
-          </Field>
-        )}
-      </form.Field>
+          )}
+        </form.Field>
 
-      <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
-        {([canSubmit, isSubmitting]) => (
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={!canSubmit || isSubmitting}
-          >
-            {isSubmitting ? "Creating account…" : "Create Account"}
-          </Button>
-        )}
-      </form.Subscribe>
+        <form.Subscribe selector={(s) => s.isSubmitting}>
+          {(isSubmitting) => (
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Spinner data-icon="inline-start" />}
+              {isSubmitting ? "Creating account…" : "Create Account"}
+            </Button>
+          )}
+        </form.Subscribe>
+      </FieldGroup>
     </form>
   );
 }

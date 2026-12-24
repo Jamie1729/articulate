@@ -80,3 +80,13 @@ export const loginSearchSchema = z.object({
     .default("/home")
     .catch("/home"),
 });
+
+export const signInSchema = z.object({
+  email: z.email({ error: "Enter a valid email" }),
+  password: z.string().min(1, { error: "Enter your password" }),
+});
+
+export const signUpSchema = signInSchema.extend({
+  name: z.string().trim().min(1, { error: "Enter a display name" }),
+  password: z.string().min(8, { error: "Use at least 8 characters" }),
+});

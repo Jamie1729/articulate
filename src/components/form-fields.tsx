@@ -74,6 +74,35 @@ export function NumberField({
   );
 }
 
+export function TextField({
+  label,
+  description,
+  value,
+  onChange,
+  errors,
+  ...props
+}: FieldProps<string> & { errors?: FieldErrors } & Omit<
+    ComponentProps<"input">,
+    "id" | "value" | "onChange"
+  >) {
+  const id = useId();
+  const invalid = !!errors?.length;
+  return (
+    <Field data-invalid={invalid}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        aria-invalid={invalid}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        {...props}
+      />
+      {description && <FieldDescription>{description}</FieldDescription>}
+      <FieldError errors={errors} />
+    </Field>
+  );
+}
+
 export function TextareaField({
   label,
   description,
